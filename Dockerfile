@@ -1,16 +1,16 @@
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 COPY package*.json tsconfig.json ./
-RUN npm install --silent
+RUN npm ci --silent
 COPY src ./src
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 RUN apk add --no-cache curl
 ENV NODE_ENV production
 WORKDIR /app
 COPY package*.json ./
-RUN npm install --production --silent
+RUN npm ci --omit=dev --silent
 COPY --from=builder /app/dist ./dist
 COPY public ./public
 COPY getdb ./

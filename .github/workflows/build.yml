@@ -12,13 +12,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "24"
-      - run: npm install
+          node-version: "26"
+      - run: npm ci
       - run: npm run build
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: data
           key: geolite2-${{ hashFiles('getdb') }}
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: elgohr/Publish-Docker-Github-Action@v5
         with:
           name: lineofflight/country
@@ -55,7 +55,7 @@ jobs:
     steps:
       - name: Fetch metadata
         id: meta
-        uses: dependabot/fetch-metadata@v2
+        uses: dependabot/fetch-metadata@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Merge patch and minor updates
@@ -74,4 +74,4 @@ jobs:
           gh api -X DELETE "repos/$REPO/git/refs/heads/$HEAD_REF" || true
           # Merges made with GITHUB_TOKEN don't trigger workflows, so the push
           # to main won't publish on its own.
-          gh workflow run build.yml --ref main
+          gh workflow run build.yml -R "$REPO" --ref main
