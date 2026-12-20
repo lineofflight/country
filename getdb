@@ -1,6 +1,14 @@
 #!/bin/sh
 set -e
-mkdir -p data
-cd data
-curl -fsSL -u "$ACCOUNT_ID:$LICENSE_KEY" "https://download.maxmind.com/geoip/databases/GeoLite2-City/download?suffix=tar.gz" | tar --strip-components 1 -zxf -
-curl -fsSL -u "$ACCOUNT_ID:$LICENSE_KEY" "https://download.maxmind.com/geoip/databases/GeoLite2-ASN/download?suffix=tar.gz" | tar --strip-components 1 -zxf -
+# Download into a scratch directory and move into place only once everything
+# has arrived, so a failed run never leaves a partial database behind.
+tmp=data/tmp
+rm -rf $tmp
+mkdir -p $tmp
+for edition in GeoLite2-City GeoLite2-ASN; do
+  curl -fsSL -u "$ACCOUNT_ID:$LICENSE_KEY" "https://download.maxmind.com/geoip/databases/$edition/download?suffix=tar.gz" > $tmp.tar.gz
+  # -m stamps files with the download time, which schedules the next update
+  tar --strip-components 1 -zxmf $tmp.tar.gz -C $tmp
+done
+mv $tmp/* data
+rm -rf $tmp $tmp.tar.gz
